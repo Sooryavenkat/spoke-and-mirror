@@ -42,7 +42,28 @@ A raw "model plus a loop that calls functions" demo takes an afternoon. A *produ
 - **Testing.** A repeatable way to check that a prompt change didn't break the booking flow.
 - **Model lock-in.** Rewriting provider code whenever you change models.
 
-With eve these are framework features configured in a few lines. Your team's effort goes to what is unique to your business: the rules, the tools, the policies. The trade-off is that you adopt eve's conventions and depend on a young framework (eve is in beta), so it is a worse fit for a one-shot text-generation feature (the AI SDK alone is simpler) or for heavily hand-orchestrated multi-agent research pipelines.
+With eve these are framework features configured in a few lines. Your team's effort goes to what is unique to your business: the rules, the tools, the policies. The trade-off is that you adopt eve's conventions and depend on a young framework, so it is a worse fit for a one-shot text-generation feature (the AI SDK alone is simpler) or for heavily hand-orchestrated multi-agent research pipelines.
+
+### Why people pick eve over a bare loop or another framework
+
+What follows is from public sources (linked). Most comparisons are written by vendors or individual developers, so read them as signals, not measurements.
+
+**Against a hand-built "model plus a loop".** Writing the loop is the easy part, and many teams do it: a [2025 study of production agents](https://arxiv.org/pdf/2512.04123) found 17 of 20 deployments were custom in-house builds, citing simplicity and security policy. The pain starts when the agent has to wait on a person, survive a crash, or run for days. The loop then needs [persisted state, retries and crash recovery](https://builder.aws.com/content/3FFJUX44Z2uzDxEYdmu7XEwTmS4/from-agent-loop-to-durable-execution-an-architecture-guide-for-production-agents), and [approval flows need a reviewer interface you build and authenticate yourself](https://dzone.com/articles/agent-frameworks-human-loop). Vercel's [launch post](https://vercel.com/blog/introducing-eve) makes the same point: teams keep rebuilding the same plumbing (durable execution, sandboxing, approvals, channels, tracing, evals) and none of it carries over from one agent to the next. eve ships that plumbing, so each session is durable, approvals pause without using compute, and agent-generated code runs in a separate sandbox.
+
+**Against LangChain.** Common developer complaints are [layers of abstraction that are hard to follow and debug, frequent API changes, and opaque agent state](https://dev.to/leo_han_02060526/why-we-dropped-langchain-5532). [Microsoft's engineering team](https://devblogs.microsoft.com/frontier-engineering/earning-agentic-complexity/) wrote that heavy abstraction can make new ideas hard to try. Fairness check: LangChain 1.0 now sits on LangGraph, and the criticism is anecdotal. eve's counter is a flat structure: one file per tool, skill and instruction, so the folder tree shows what the agent is.
+
+**Against LangGraph and similar.** LangGraph is the more established option and is Python-first. It offers fine-grained graph control and mature tracing through LangSmith, but [you assemble hosting, deployment and versioning yourself](https://andrew.ooo/answers/vercel-eve-vs-langgraph-vs-crewai-agent-frameworks-june-2026/). eve is TypeScript, and on Vercel its durable sessions and deployment come as one platform. Comparisons generally say eve suits TypeScript teams already on Vercel who want the fewest moving parts, and LangGraph suits Python teams that need graph-level control.
+
+**Against Vercel's own AI SDK agents.** Vercel's [comparison guide](https://vercel.com/kb/guide/eve-vs-ai-sdk-agents-vs-workflowagent.md) is candid: for a single AI feature inside an app, a plain `ToolLoopAgent` adds less framework. eve is recommended when the agent needs sessions, channels and schedules, such as a Slack or Teams agent or a scheduled digest.
+
+#### Why that matters to a product manager
+
+- **Readable behaviour.** Vercel's guide notes that because instructions and skills are Markdown, people outside engineering can read and edit the agent's behaviour. Tools are still TypeScript, so adding a capability needs an engineer.
+- **Reviewable changes.** The agent is files in Git, so [a new prompt, tool or skill is a commit with a diff, a review and a history](https://vercel.com/blog/introducing-eve), the same change process your team already uses.
+- **Fewer things to scope.** Durable sessions, approvals, channels and tracing are framework features, so the roadmap is about the business rules, not infrastructure.
+- **A real-world data point.** Vercel says its RevOps team built an internal agent in six weeks without engineers. That is Vercel's own claim about its own team, so treat it as an example, not a guarantee.
+
+Honest caveat: none of the sources I found talk specifically about PMs; the points above are my reading of what they say. eve launched in public preview in June 2026, and Vercel's guide now lists the 1.x releases as generally available, but it is still a young framework with a smaller community than LangChain.
 
 ### Use it as a template
 
