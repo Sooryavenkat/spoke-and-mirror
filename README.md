@@ -44,9 +44,11 @@ A raw "model plus a loop that calls functions" demo takes an afternoon. A *produ
 
 With eve these are framework features configured in a few lines. Your team's effort goes to what is unique to your business: the rules, the tools, the policies. The trade-off is that you adopt eve's conventions and depend on a young framework, so it is a worse fit for a one-shot text-generation feature (the AI SDK alone is simpler) or for heavily hand-orchestrated multi-agent research pipelines.
 
-### Why people pick eve over a bare loop or another framework
+### Why I picked eve over the AI SDK or another framework
 
-What follows is from public sources (linked). Most comparisons are written by vendors or individual developers, so read them as signals, not measurements.
+I started from Vercel's eve course, but eve also matched what this agent needed. The requirements were: a human approval step on expensive bookings, memory that lasts across a conversation, behaviour that changes by verified caller tier, and more than one front door (terminal and web now, Slack planned). Vercel's [comparison guide](https://vercel.com/kb/guide/eve-vs-ai-sdk-agents-vs-workflowagent.md) says that with a plain AI SDK `ToolLoopAgent` the app handles approvals, recovery and channels itself, while in eve a session simply waits for the approval decision and channels are built in. For a single AI feature inside an app I would use the AI SDK. For a front-desk agent with approvals, sessions and several channels, eve meant writing the shop's rules instead of the plumbing.
+
+How eve compares with other options, from public sources (linked). Most comparisons are written by vendors or individual developers, so read them as signals, not measurements.
 
 **Against a hand-built "model plus a loop".** Writing the loop is the easy part, and many teams do it: a [2025 study of production agents](https://arxiv.org/pdf/2512.04123) found 17 of 20 deployments were custom in-house builds, citing simplicity and security policy. The pain starts when the agent has to wait on a person, survive a crash, or run for days. The loop then needs [persisted state, retries and crash recovery](https://builder.aws.com/content/3FFJUX44Z2uzDxEYdmu7XEwTmS4/from-agent-loop-to-durable-execution-an-architecture-guide-for-production-agents), and [approval flows need a reviewer interface you build and authenticate yourself](https://dzone.com/articles/agent-frameworks-human-loop). Vercel's [launch post](https://vercel.com/blog/introducing-eve) makes the same point: teams keep rebuilding the same plumbing (durable execution, sandboxing, approvals, channels, tracing, evals) and none of it carries over from one agent to the next. eve ships that plumbing, so each session is durable, approvals pause without using compute, and agent-generated code runs in a separate sandbox.
 
@@ -61,9 +63,6 @@ What follows is from public sources (linked). Most comparisons are written by ve
 - **Readable behaviour.** Vercel's guide notes that because instructions and skills are Markdown, people outside engineering can read and edit the agent's behaviour. Tools are still TypeScript, so adding a capability needs an engineer.
 - **Reviewable changes.** The agent is files in Git, so [a new prompt, tool or skill is a commit with a diff, a review and a history](https://vercel.com/blog/introducing-eve), the same change process your team already uses.
 - **Fewer things to scope.** Durable sessions, approvals, channels and tracing are framework features, so the roadmap is about the business rules, not infrastructure.
-- **A real-world data point.** Vercel says its RevOps team built an internal agent in six weeks without engineers. That is Vercel's own claim about its own team, so treat it as an example, not a guarantee.
-
-Honest caveat: none of the sources I found talk specifically about PMs; the points above are my reading of what they say. eve launched in public preview in June 2026, and Vercel's guide now lists the 1.x releases as generally available, but it is still a young framework with a smaller community than LangChain.
 
 ### Use it as a template
 
