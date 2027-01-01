@@ -147,19 +147,28 @@ npx eve remote connect --url http://127.0.0.1:2000/ \
 - Routes **fail closed**: if no authenticator accepts a caller, they get a 401, not a default identity.
 - Model availability depends on plan; read the provider's error text, it tells you the fix.
 
-## Limitations and roadmap
+## Limitations
 
-- [x] Tools, state, dynamic skills, approval gate, route auth, web chat
-- [ ] **Slack channel** through Vercel Connect (skipped for now)
-- [ ] **Production deploy** to Vercel, plus a live 401 check
-- [ ] Evals for the booking flow
-- [ ] Persistence. The calendar and garage are in memory and reset on restart.
+What this project does **not** do today, and why it isn't production-ready:
 
-Not production-ready as it stands:
+- **Demo authentication.** `agent/lib/auth.ts` is a stand-in with hardcoded sessions (`demo-pro`, `demo-member`). Anyone who knows a token can use it. It needs a real auth provider before it is exposed publicly.
+- **No persistence.** The calendar (`agent/lib/shop.ts`) and the customer's garage are in memory. Bookings reset when the server restarts, and the garage only lasts for one session.
+- **Weak input checks on booking.** `book_repair` books unknown service IDs at $0 instead of rejecting them.
+- **Local only.** It has not been deployed or exposed to the internet, and the Slack channel isn't set up.
+- **Free-tier model.** It runs on a free model (`nvidia/nemotron-3.5-lightning-free`), which may follow instructions and use tools less reliably than a paid model.
+- **Lightly tested.** I tried the main flows by hand, and there are no automated tests or evals yet.
 
-- `agent/lib/auth.ts` is a **stand-in** with hardcoded demo sessions (`demo-pro`, `demo-member`). Replace it with a real auth provider before exposing this publicly.
-- `book_repair` books unknown service IDs at $0 instead of rejecting them.
-- Slack or any deployment would need the auth and persistence work first.
+## Roadmap
+
+What I plan to do next, roughly in order:
+
+- [x] Tools, typed state, dynamic skills, approval gate, route auth, web chat
+- [ ] **Production deploy** to Vercel (`eve link` and `eve deploy`), plus a live 401 check for unauthenticated callers
+- [ ] **Slack channel** through Vercel Connect
+- [ ] **Persistence**: move bookings and customer bikes to a real database
+- [ ] **Real authentication**: replace the demo cookie lookup with an auth provider
+- [ ] **Evals** for the booking flow and the approval gate
+- [ ] Reject unknown service IDs in `book_repair`
 
 ## Credits
 
