@@ -44,33 +44,6 @@ A raw "model plus a loop that calls functions" demo takes an afternoon. A *produ
 
 With eve these are framework features configured in a few lines. Your team's effort goes to what is unique to your business: the rules, the tools, the policies. The trade-off is that you adopt eve's conventions and depend on a young framework (eve is in beta), so it is a worse fit for a one-shot text-generation feature (the AI SDK alone is simpler) or for heavily hand-orchestrated multi-agent research pipelines.
 
-### Why it helps a product manager
-
-This is my own take from building this project, not a Vercel claim:
-
-1. **Behaviour is readable.** Persona and rules live in `agent/instructions.md`, plain English a PM can review, edit and put through a pull request.
-2. **Guardrails are decisions, not projects.** "Anything over $150 needs a human yes" is one `approval` field on one tool plus a prompt telling the approver what they're signing off on. No approval system to design, build and staff.
-3. **Policy is explicit and auditable.** Tier behaviour (pro / member) is a short string in one file, and the tier comes from a server-side record, never from what the user types.
-4. **Scoping is about the business.** Plumbing (sessions, streaming, auth hooks, approval UI) is already there, so estimates and roadmaps are about the shop's rules.
-5. **Fast feedback.** The terminal UI (`eve dev`) and web chat hot-reload, so a behaviour change can be tried in minutes, which makes PM-led iteration realistic.
-6. **Cost and quality are a dial.** The model is one string in `agent/agent.ts`, so trade-offs are a one-line change.
-7. **Capabilities map to a shared vocabulary.** "Tool", "skill", "channel", "approval", "state" are separate, nameable pieces, so PMs, engineers and reviewers can talk about the same thing.
-
-### Why it is compartmentalized
-
-Each concern lives in its own place, so you can change one without touching the others:
-
-| To change... | Touch only... |
-|---|---|
-| What the agent is like and the rules it follows | `agent/instructions.md` |
-| What it can do | one file per tool in `agent/tools/` (the file name is the tool name) |
-| Behaviour for a customer type | `agent/skills/` |
-| What it remembers | `agent/lib/garage.ts` (typed state) |
-| Who may talk to it | `agent/channels/` and `agent/lib/auth.ts` |
-| Where it is reachable | add a channel; the agent logic is unchanged |
-| Reference material | `agent/sandbox/workspace/` |
-| Model and cost | `agent/agent.ts` |
-
 ### Use it as a template
 
 To build a different agent (a clinic receptionist, an IT helpdesk, a returns desk), keep the skeleton and replace the domain:
