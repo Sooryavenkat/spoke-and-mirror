@@ -1,6 +1,6 @@
 import { defineAgent } from "eve";
 
 export default defineAgent({
-  model: "openai/gpt-6-luna-fast",
-  reasoning: "high",
+  model: "nvidia/nemotron-3.5-lightning-free",
+  reasoning: "low",
 });
